@@ -1,4 +1,4 @@
-const CACHE='mvl-v12-0-3';
+const CACHE='mvl-v12-0-4';
 const STATIC=[
   './index.html?v=12.0.4',
   './styles.css?v=12.0.4',
