@@ -7,7 +7,6 @@ const STATIC=[
   './manifest.webmanifest?v=12.0.2',
   './outubro-rosa.png',
   './logo-mvl.jpg',
-  './mvl-icon-natal.svg?v=12.0.2',
   './mvl-icon-natal.svg?v=12.0.2'
 ];
 
