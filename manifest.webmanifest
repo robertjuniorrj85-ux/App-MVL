@@ -3,7 +3,7 @@
   "short_name": "MVL",
   "description": "Aplicativo do Ministério Vasos de Louvores.",
   "id": "/App-MVL/",
-  "start_url": "./index.html?v=12.0.1",
+  "start_url": "./index.html?v=12.0.3",
   "scope": "./",
   "display": "standalone",
   "background_color": "#090909",
@@ -11,7 +11,7 @@
   "lang": "pt-BR",
   "icons": [
     {
-      "src": "mvl-icon-natal.svg?v=12.0.2",
+      "src": "mvl-icon-natal.svg?v=12.0.3",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
