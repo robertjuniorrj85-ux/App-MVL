@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>MVL - Ministério Vasos de Louvores</title>
-  <link rel="manifest" href="manifest.webmanifest?v=12.1.5">
-  <link rel="icon" sizes="192x192" href="mvl-icon-192-v4.png?v=12.1.5">
-  <link rel="apple-touch-icon" href="mvl-icon-192-v4.png?v=12.1.5">
-  <link rel="stylesheet" href="./styles.css?v=12.1.5">
+  <link rel="manifest" href="manifest.webmanifest?v=12.1.6">
+  <link rel="icon" sizes="192x192" href="mvl-icon-192-v4.png?v=12.1.6">
+  <link rel="apple-touch-icon" href="mvl-icon-192-v4.png?v=12.1.6">
+  <link rel="stylesheet" href="./styles.css?v=12.1.6">
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script>
     window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -34,7 +34,8 @@
 </head>
 <body>
 <main>
-  <section id="login" class="screen login-screen">
+  <section id="boot" class="screen login-screen"><div class="login-wrap"><img class="login-logo" src="./logo-mvl.jpg" alt="MVL"><h1>MVL</h1><p>Ministério Vasos de Louvores</p><p class="hint">Carregando...</p></div></section>
+  <section id="login" class="screen login-screen hide">
     <div class="login-wrap">
       <img class="login-logo" src="./logo-mvl.jpg" alt="MVL">
       <h1>MVL</h1>
@@ -166,6 +167,6 @@
   </div>
 </div>
 
-<script type="module" src="./app.js?v=12.1.5"></script>
+<script type="module" src="./app.js?v=12.1.6"></script>
 </body>
 </html>
