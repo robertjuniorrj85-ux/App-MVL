@@ -229,9 +229,11 @@ async function safeDocs(name){
   try{const snap=await getDocs(collection(db,name));return snap.docs.map(d=>({id:d.id,...d.data()}));}
   catch(e){console.error('Firestore',name,e);return [];}
 }
+function salvarSnapshotHome(){try{localStorage.setItem('mvl-home-cache',JSON.stringify({nome:currentUserData?.nome||'',scales:scalesCache,agenda:agendasCache,avisos:typeof mvlCalendarNotices!=='undefined'?mvlCalendarNotices:[]}));}catch(e){}}
+function carregarSnapshotHome(){try{const d=JSON.parse(localStorage.getItem('mvl-home-cache')||'null');if(!d)return false;if(d.nome)saudacao.textContent='Olá, '+d.nome+'!';scalesCache=d.scales||[];agendasCache=d.agenda||[];if(typeof mvlCalendarNotices!=='undefined')mvlCalendarNotices=d.avisos||[];const el=$('next-scale-content');if(el&&typeof mvlBindCalendar==='function')mvlBindCalendar(el,mvlHomeMonth,'home');return true;}catch(e){return false;}}
 async function refreshCaches(){
   const [u,m,r,a,s,c]=await Promise.all([safeDocs('usuarios'),safeDocs('musicas'),safeDocs('repertorios'),safeDocs('agenda'),safeDocs('escalas'),safeDocs('cifras')]);
-  usersCache=u;songsCache=m;repertoiresCache=r;agendasCache=a;scalesCache=s;chartsCache=c;
+  usersCache=u;songsCache=m;repertoiresCache=r;agendasCache=a;scalesCache=s;chartsCache=c;salvarSnapshotHome();
 }
 
 entrar.addEventListener('click',async()=>{
@@ -280,7 +282,7 @@ document.querySelectorAll('.menu-card,.nav-btn').forEach(btn=>btn.addEventListen
 onAuthStateChanged(auth,async user=>{
   currentUser=user;
   if(!user){if(notifUnsub){notifUnsub();notifUnsub=null;}if(chatUnsub){chatUnsub();chatUnsub=null;}appScreen.classList.add('hide');login.classList.remove('hide');msg('');return;}
-  login.classList.add('hide');appScreen.classList.remove('hide');
+  login.classList.add('hide');appScreen.classList.remove('hide');carregarSnapshotHome();
   const userRef=doc(db,'usuarios',user.uid);let snap=await getDoc(userRef);
   if(!snap.exists()){
     await setDoc(userRef,{email:user.email,nome:user.displayName||'',funcao:'',role:'member',mustChangePassword:true,criadoEm:serverTimestamp()});
@@ -288,7 +290,7 @@ onAuthStateChanged(auth,async user=>{
   }
   currentUserData=snap.data()||{};isPrincipalAdmin=currentUserData.role==='admin'&&currentUserData.adminPrincipal===true;isAdmin=isPrincipalAdmin||isLimitedAdmin();
   await setDoc(userRef,{email:user.email,ultimoAcesso:serverTimestamp()},{merge:true}).catch(()=>{});
-  updateRoleUI();updateHeaderAvatar();saudacao.textContent='Olá, '+(currentUserData.nome||user.displayName||user.email.split('@')[0])+'!';
+  updateRoleUI();updateHeaderAvatar();saudacao.textContent='Olá, '+(currentUserData.nome||user.displayName||user.email.split('@')[0])+'!';salvarSnapshotHome();
   // V11.3.1: preserva a navegação escolhida pelo usuário durante a inicialização.
   const requestedPage=(location.hash||'').replace('#','');
   const hasDeepLink=new URLSearchParams(location.search).has('open');
@@ -860,7 +862,7 @@ function mvlChangeCalendar(mode,delta){
   if(mode==='home'){mvlHomeMonth=mvlMonthShift(mvlHomeMonth,delta);const el=$('next-scale-content');if(el)mvlBindCalendar(el,mvlHomeMonth,'home');}
   else{mvlAgendaMonth=mvlMonthShift(mvlAgendaMonth,delta);const el=$('mvl-agenda-calendar');if(el)mvlBindCalendar(el,mvlAgendaMonth,'agenda');}
 }
-async function renderNextScale(){if(!currentUser)return;await refreshCaches();try{mvlCalendarNotices=await safeDocs('avisos');}catch(e){console.warn('Avisos no calendário',e);mvlCalendarNotices=[];}const el=$('next-scale-content');if(el)mvlBindCalendar(el,mvlHomeMonth,'home');}
+async function renderNextScale(){if(!currentUser)return;const el=$('next-scale-content');if(el)mvlBindCalendar(el,mvlHomeMonth,'home');const [s,a,n]=await Promise.all([safeDocs('escalas'),safeDocs('agenda'),safeDocs('avisos').catch(()=>mvlCalendarNotices)]);scalesCache=s;agendasCache=a;mvlCalendarNotices=n;salvarSnapshotHome();if(el&&currentPage==='inicio')mvlBindCalendar(el,mvlHomeMonth,'home');refreshCaches().catch(e=>console.warn('Caches',e));}
 async function renderAgenda(editItem=null){
   await refreshCaches();showSectionHeader('Agenda','Calendário de compromissos do ministério.');
   const allowed=canManage('agenda');adminPanel.classList.toggle('hide',!allowed);
@@ -1400,4 +1402,4 @@ async function changePasswordFromProfile(){const cur=$('current-pass').value,np=
 function showPasswordModal(){const modal=$('password-modal');modal.classList.remove('hide');$('salvar-nova-senha').onclick=async()=>{const n=$('nova-senha').value,c=$('confirma-senha').value,st=$('password-status');if(n.length<6){st.textContent='Use pelo menos 6 caracteres.';st.className='hint error';return;}if(n!==c){st.textContent='As senhas não coincidem.';st.className='hint error';return;}try{await updatePassword(currentUser,n);await setDoc(doc(db,'usuarios',currentUser.uid),{mustChangePassword:false},{merge:true});currentUserData.mustChangePassword=false;modal.classList.add('hide');}catch{st.textContent='Não foi possível alterar. Saia e entre novamente para tentar.';st.className='hint error';}};}
 
 // PWA
-let deferredPrompt=null;const installButtons=[...document.querySelectorAll('.install-trigger')];window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installButtons.forEach(b=>b.style.display='flex');});installButtons.forEach(btn=>btn.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installButtons.forEach(b=>b.style.display='none');}));window.addEventListener('appinstalled',()=>{deferredPrompt=null;installButtons.forEach(b=>b.style.display='none');});if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=12.1.2').then(r=>r.update()).catch(e=>console.error('PWA SW',e)));}
+let deferredPrompt=null;const installButtons=[...document.querySelectorAll('.install-trigger')];window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installButtons.forEach(b=>b.style.display='flex');});installButtons.forEach(btn=>btn.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installButtons.forEach(b=>b.style.display='none');}));window.addEventListener('appinstalled',()=>{deferredPrompt=null;installButtons.forEach(b=>b.style.display='none');});if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=12.1.3').then(r=>r.update()).catch(e=>console.error('PWA SW',e)));}
