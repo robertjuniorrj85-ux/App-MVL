@@ -1,13 +1,13 @@
-const CACHE='mvl-v12-2-0';
+const CACHE='mvl-v12-1-1';
 const STATIC=[
-  './index.html?v=12.2.0',
-  './styles.css?v=12.2.0',
-  './app.js?v=12.2.0',
+  './index.html?v=12.1.1',
+  './styles.css?v=12.1.1',
+  './app.js?v=12.1.1',
   './firebase-config.js',
-  './manifest.webmanifest?v=12.2.0',
+  './manifest.webmanifest?v=12.1.1',
   './outubro-rosa.png',
   './logo-mvl.jpg',
-  './mvl-icon-192-v4.png?v=12.2.0'
+  './mvl-icon-192-v4.png?v=12.1.1'
 ];
 
 self.addEventListener('install',event=>event.waitUntil(
@@ -30,7 +30,7 @@ self.addEventListener('fetch',event=>{
     event.respondWith(fetch(event.request,{cache:'no-store'}).then(r=>{
       if(r.ok){const cp=r.clone();caches.open(CACHE).then(c=>c.put(event.request,cp));}
       return r;
-    }).catch(()=>caches.match(event.request).then(r=>r||caches.match('./index.html?v=12.2.0'))));
+    }).catch(()=>caches.match(event.request).then(r=>r||caches.match('./index.html?v=12.1.1'))));
     return;
   }
   event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(r=>{
