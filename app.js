@@ -727,6 +727,8 @@ async function setEncounterConfirmation(scale,encounterId,status){
     const old=await getDoc(ref);
     const data=old.exists()?old.data():{};
     const encontros={...(data.encontros||{}),[encounterId]:status};
+
+    encontrosAtualizados=encontros;
     await setDoc(ref,{
       usuarioId:currentUser.uid,
       usuarioNome:currentUserData.nome||currentUser.email,
@@ -745,7 +747,17 @@ async function setEncounterConfirmation(scale,encounterId,status){
   const texto=`${nome} ${status==='confirmado'?'confirmou presença':'informou que não poderá participar'} em ${enc?.nome||scale.evento}.`;
   const admins=adminIdsFor('escalas');
 
-  // A confirmação já está no Firestore. O único aviso enviado é o push administrativo.
+  // A confirmação já está no Firestore. Avisos em paralelo e independentes:
+  // 1) push administrativo (intacto); 2) aviso aos demais envolvidos,
+  // sincronizando antes com o Apps Script. Falha de um não afeta o outro.
+  (async()=>{
+    try{
+      const sync=await syncScaleConfirmation(scale.id,encontrosAtualizados||{},encounterId,status);
+      if(!sync?.ok){console.warn('Sincronização da confirmação não confirmada.',sync);return;}
+      const aviso=await syncScaleMembersConfirmationPush(scale.id,encounterId,status,nome);
+      if(!aviso?.ok)console.warn('Aviso aos envolvidos não confirmado.',aviso);
+    }catch(e){console.warn('Falha no aviso aos envolvidos:',e);}
+  })();
   if(admins.length){
     enviarPushMVL('confirmacao_admin','Resposta de escala',texto,admins)
       .then(ok=>{if(!ok)console.warn('O push administrativo não foi confirmado.');})
