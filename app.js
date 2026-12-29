@@ -758,11 +758,8 @@ async function setEncounterConfirmation(scale,encounterId,status){
   // sincronizando antes com o Apps Script. Falha de um não afeta o outro.
   (async()=>{
     try{
-      await syncScaleReminder(scale).catch(()=>false);
-      const sync=await syncScaleConfirmation(scale.id,encontrosAtualizados||{},encounterId,status);
-      if(!sync?.ok){console.warn('Sincronização da confirmação não confirmada.',sync);return;}
-      const aviso=await syncScaleMembersConfirmationPush(scale.id,encounterId,status,nome);
-      if(!aviso?.ok)console.warn('Aviso aos envolvidos não confirmado.',aviso);
+      const envolvidos=[...new Set((enc?.integranteIds||[]).filter(id=>id&&id!==currentUser.uid&&!admins.includes(id)))];
+      if(envolvidos.length)await enviarPushMVL('chat_escala','Resposta de escala',texto,envolvidos);
     }catch(e){console.warn('Falha no aviso aos envolvidos:',e);}
   })();
   if(admins.length){
@@ -1404,4 +1401,4 @@ async function changePasswordFromProfile(){const cur=$('current-pass').value,np=
 function showPasswordModal(){const modal=$('password-modal');modal.classList.remove('hide');$('salvar-nova-senha').onclick=async()=>{const n=$('nova-senha').value,c=$('confirma-senha').value,st=$('password-status');if(n.length<6){st.textContent='Use pelo menos 6 caracteres.';st.className='hint error';return;}if(n!==c){st.textContent='As senhas não coincidem.';st.className='hint error';return;}try{await updatePassword(currentUser,n);await setDoc(doc(db,'usuarios',currentUser.uid),{mustChangePassword:false},{merge:true});currentUserData.mustChangePassword=false;modal.classList.add('hide');}catch{st.textContent='Não foi possível alterar. Saia e entre novamente para tentar.';st.className='hint error';}};}
 
 // PWA
-let deferredPrompt=null;const installButtons=[...document.querySelectorAll('.install-trigger')];window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installButtons.forEach(b=>b.style.display='flex');});installButtons.forEach(btn=>btn.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installButtons.forEach(b=>b.style.display='none');}));window.addEventListener('appinstalled',()=>{deferredPrompt=null;installButtons.forEach(b=>b.style.display='none');});if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=12.1.12').then(r=>r.update()).catch(e=>console.error('PWA SW',e)));}
+let deferredPrompt=null;const installButtons=[...document.querySelectorAll('.install-trigger')];window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;installButtons.forEach(b=>b.style.display='flex');});installButtons.forEach(btn=>btn.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installButtons.forEach(b=>b.style.display='none');}));window.addEventListener('appinstalled',()=>{deferredPrompt=null;installButtons.forEach(b=>b.style.display='none');});if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js?v=12.1.13').then(r=>r.update()).catch(e=>console.error('PWA SW',e)));}
